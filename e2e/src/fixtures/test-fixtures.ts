@@ -4,6 +4,9 @@ import { SignUpPage } from '../pages/signup-page';
 import { OnboardingPage } from '../pages/onboarding-page';
 import { HomePage } from '../pages/home-page';
 import { QuizzesPage } from '../pages/quizzes-page';
+import { QuizDetailPage } from '../pages/quiz-detail-page';
+import { DiscoverPage } from '../pages/discover-page';
+import { JoinPage } from '../pages/join-page';
 import { PlayQuizPage } from '../pages/play-quiz-page';
 import { deleteUserByEmail, seedPublishedQuizWithSingleMcq } from '../utils/db-client';
 import { uniqueEmail } from '../test-data/user-data';
@@ -15,6 +18,9 @@ interface PageFixtures {
   onboardingPage: OnboardingPage;
   homePage: HomePage;
   quizzesPage: QuizzesPage;
+  quizDetailPage: QuizDetailPage;
+  discoverPage: DiscoverPage;
+  joinPage: JoinPage;
   playQuizPage: PlayQuizPage;
 }
 
@@ -29,6 +35,8 @@ interface DataFixtures {
   /** A DB-seeded published quiz owned by a different tutor, with one MCQ question. */
   seededOtherAuthorQuiz: {
     quizId: string;
+    title: string;
+    joinCode: string;
     ownerEmail: string;
     mcqOptionCorrectText: string;
     mcqOptionIncorrectText: string;
@@ -51,6 +59,15 @@ export const test = base.extend<PageFixtures & DataFixtures>({
   quizzesPage: async ({ page }, use) => {
     await use(new QuizzesPage(page));
   },
+  quizDetailPage: async ({ page }, use) => {
+    await use(new QuizDetailPage(page));
+  },
+  discoverPage: async ({ page }, use) => {
+    await use(new DiscoverPage(page));
+  },
+  joinPage: async ({ page }, use) => {
+    await use(new JoinPage(page));
+  },
   playQuizPage: async ({ page }, use) => {
     await use(new PlayQuizPage(page));
   },
@@ -69,14 +86,17 @@ export const test = base.extend<PageFixtures & DataFixtures>({
 
   seededOtherAuthorQuiz: async ({}, use) => {
     const ownerEmail = uniqueEmail('other-tutor');
-    const { quizId } = await seedPublishedQuizWithSingleMcq({
+    const title = uniqueQuizTitle('Seeded Published Quiz');
+    const { quizId, joinCode } = await seedPublishedQuizWithSingleMcq({
       ownerEmail,
       ownerName: 'Other Tutor',
-      title: uniqueQuizTitle('Seeded Published Quiz'),
+      title,
     });
 
     await use({
       quizId,
+      title,
+      joinCode,
       ownerEmail,
       mcqOptionCorrectText: MCQ_CORRECT_OPTION,
       mcqOptionIncorrectText: MCQ_INCORRECT_OPTION,

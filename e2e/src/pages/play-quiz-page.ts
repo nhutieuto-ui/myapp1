@@ -29,9 +29,10 @@ export class PlayQuizPage extends BasePage {
     await this.goto(`/play/${quizId}`);
   }
 
-  /** The MCQ answer card for a given option's visible text. */
+  /** The MCQ answer card for a given option's visible text (its accessible name is prefixed by the card number, e.g. "1 Hello"). */
   mcqOption(optionText: string): Locator {
-    return this.page.getByRole('button', { name: optionText, exact: true });
+    const escaped = optionText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.page.getByRole('button', { name: new RegExp(`^\\d+\\s*${escaped}$`) });
   }
 
   /**

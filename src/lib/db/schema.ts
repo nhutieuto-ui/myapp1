@@ -54,7 +54,7 @@ export const quizzes = pgTable('quiz', {
   contentLanguage: quizContentLanguage('content_language').notNull(),
   // US-003 AC1: quizzes are created as drafts; published visibility is set later (US-009)
   status: quizStatus('status').notNull().default('draft'),
-  // Denormalized count, updated as questions are added/removed (US-004/005/006, not yet implemented)
+  // Denormalized count, updated as questions are added/removed (US-004/005/006)
   questionCount: integer('question_count').notNull().default(0),
   // US-010 AC10/DEC-33: short human-readable code, an alternative to the join link/QR
   joinCode: text('join_code').unique(),

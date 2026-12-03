@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { questions, quizzes, users } from '@/lib/db/schema';
+import { attempts, questions, quizzes, users } from '@/lib/db/schema';
 import { generateJoinCode } from '@/lib/join-code';
 import { buildSingleMcqQuestionData } from '../test-data/quiz-data';
 
@@ -73,7 +73,7 @@ export interface SeedPublishedQuizInput {
  */
 export async function seedPublishedQuizWithSingleMcq(
   input: SeedPublishedQuizInput
-): Promise<{ ownerId: string; quizId: string }> {
+): Promise<{ ownerId: string; quizId: string; joinCode: string }> {
   const owner = await seedCredentialsUser({
     name: input.ownerName,
     email: input.ownerEmail,
@@ -82,6 +82,7 @@ export async function seedPublishedQuizWithSingleMcq(
     ageBand: 'eighteen_plus',
   });
 
+  const joinCode = generateJoinCode();
   const [quiz] = await db
     .insert(quizzes)
     .values({
@@ -89,7 +90,7 @@ export async function seedPublishedQuizWithSingleMcq(
       title: input.title,
       contentLanguage: 'english',
       status: 'public',
-      joinCode: generateJoinCode(),
+      joinCode,
       publishedAt: new Date(),
       rightsConfirmedAt: new Date(),
       questionCount: 1,
@@ -103,10 +104,24 @@ export async function seedPublishedQuizWithSingleMcq(
     data: buildSingleMcqQuestionData(),
   });
 
-  return { ownerId: owner.id, quizId: quiz.id };
+  return { ownerId: owner.id, quizId: quiz.id, joinCode };
 }
 
 /** Deletes a quiz (and, via FK cascade, its questions/attempts/responses). Safe if absent. */
 export async function deleteQuizById(quizId: string): Promise<void> {
   await db.delete(quizzes).where(eq(quizzes.id, quizId));
+}
+
+/** Reads the stored attempts of a quiz, used to assert an anonymous submission was persisted. */
+export async function getAttemptsForQuiz(
+  quizId: string
+): Promise<{ participantName: string; score: number; scoredQuestionCount: number }[]> {
+  return db
+    .select({
+      participantName: attempts.participantName,
+      score: attempts.score,
+      scoredQuestionCount: attempts.scoredQuestionCount,
+    })
+    .from(attempts)
+    .where(eq(attempts.quizId, quizId));
 }
