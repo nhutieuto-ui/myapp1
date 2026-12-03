@@ -1,5 +1,5 @@
 import { expect, test } from '../../src/fixtures/test-fixtures';
-import { buildLearnerSignUpUser, buildTutorSignUpUser } from '../../src/test-data/user-data';
+import { buildTutorSignUpUser } from '../../src/test-data/user-data';
 import {
   MCQ_CORRECT_OPTION,
   MCQ_INCORRECT_OPTION,
@@ -81,21 +81,12 @@ test.describe('MCQ quiz — anonymous play via link', () => {
       .toEqual([{ participantName: 'Anonymous Player', score: 1, scoredQuestionCount: 1 }]);
   });
 
-  test('a public quiz listed on /discover can be opened and played by a signed-in visitor', async ({
-    signUpPage,
+  test('a public quiz listed on /discover can be opened and played by an anonymous visitor', async ({
     discoverPage,
     playQuizPage,
     page,
-    cleanupEmails,
     seededOtherAuthorQuiz,
   }) => {
-    // /discover is not an anonymous path (only /join and /play are), so the visitor signs in first
-    const learner = buildLearnerSignUpUser();
-    cleanupEmails.push(learner.email);
-    await signUpPage.navigate();
-    await signUpPage.signUp(learner);
-    await expect(page).toHaveURL(/\/$/);
-
     await discoverPage.navigate();
     await expect(page).toHaveURL(/\/discover$/);
     await discoverPage.quizLink(seededOtherAuthorQuiz.title).click();

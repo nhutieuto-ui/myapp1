@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getPublishedQuizzes } from "@/lib/catalog";
 import { contentLanguageOptions } from "@/lib/validation/quiz";
@@ -11,9 +10,6 @@ const languageLabels = Object.fromEntries(
 // US-020 AC5 link target. Minimal listing only — search/filter is US-011's own remaining scope.
 export default async function DiscoverPage() {
   const session = await auth();
-  if (!session?.user) {
-    redirect("/login");
-  }
 
   const catalogQuizzes = await getPublishedQuizzes(50);
 
@@ -29,9 +25,15 @@ export default async function DiscoverPage() {
           </div>
           <span className="font-semibold text-gray-900">LinguaQuiz</span>
         </div>
-        <Link href="/" className="text-sm font-medium text-gray-600 hover:text-brand-700">
-          Home
-        </Link>
+        {session?.user ? (
+          <Link href="/" className="text-sm font-medium text-gray-600 hover:text-brand-700">
+            Home
+          </Link>
+        ) : (
+          <Link href="/login" className="text-sm font-medium text-gray-600 hover:text-brand-700">
+            Sign in
+          </Link>
+        )}
       </header>
 
       <main className="p-6 space-y-6 max-w-6xl mx-auto">

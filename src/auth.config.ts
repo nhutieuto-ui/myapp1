@@ -3,8 +3,9 @@ import type { NextAuthConfig } from 'next-auth';
 // Redirects a logged-in visitor away (sign-in/sign-up pages don't make sense once authenticated).
 const AUTH_ONLY_PATHS = ['/login', '/signup', '/forgot-password'];
 // US-012/US-013: no sign-in required to join or play a quiz (the play page and its server
-// actions POST to /play/...), and a signed-in user may still use them too.
-const ALWAYS_PUBLIC_PATHS = ['/join', '/play'];
+// actions POST to /play/...), and a signed-in user may still use them too. /discover lists
+// only public quizzes, so anonymous visitors can browse it before playing.
+const ALWAYS_PUBLIC_PATHS = ['/join', '/play', '/discover'];
 
 // Edge-safe config (no adapter, no Node-only providers) so this can run in middleware.
 export const authConfig = {

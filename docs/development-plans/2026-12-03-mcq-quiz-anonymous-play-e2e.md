@@ -5,7 +5,7 @@
 **Status:** Implemented (Tasks 1, 3, 4, 5 done; Task 2 manual walkthrough covered by the e2e run). Spec: `e2e/tests/functional/mcq-quiz-anonymous-play.spec.ts` — 6/6 passing.
 
 **Implementation notes:**
-- `/` and `/discover` require login (only `/join` and `/play` are anonymous paths), so the `/discover` test signs in a learner first. Making the catalog public is a separate product decision.
+- `/discover` is public (added to `ALWAYS_PUBLIC_PATHS` along with `/join` and `/play`); it lists only `public` quizzes. `/` still requires login. The anonymous header shows "Sign in" instead of "Home".
 - `PlayQuizPage.mcqOption` matches the card's accessible name, which is prefixed by the card number (e.g. "1 Hello").
 - Existing failures in `us-001-sign-up-and-sign-in.spec.ts` (TC_AUTH_006/008/009/010) are pre-existing and unrelated; TC_AUTH_005 was failing before and now passes.
 
@@ -145,7 +145,7 @@ Tasks are ordered by dependency. Task 1 unblocks everything else.
 7. Assert through `db-client` that one attempt exists with the entered name, score 1 and 1 scored question.
 
 **Additional tests:**
-- Quiz published as `public` is listed on `/discover` (requires login) and clicking it opens a playable page for a signed-in visitor.
+- Quiz published as `public` is listed on `/discover` (public page) and clicking it opens a playable page for an anonymous visitor.
 - Anonymous player answers incorrectly and sees `0 / 1`.
 - Anonymous visitor opening the play link of a `draft` quiz sees "Quiz not available" and stays on the play URL (not redirected to `/login`).
 - Anonymous visitor opening `/join` and entering a valid join code reaches the play page.
